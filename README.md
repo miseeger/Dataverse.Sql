@@ -126,6 +126,7 @@ To connect to a Dataverse Environment you just have to instantiate a `Dataverse.
 using var dvSql = new DataverseSql(DataverseSql.GetClientSecretConnectionString(
     "https://myTestEnv.crm.microsoft.com", "51f81489-12ee-4a9e-aaae-a2591f45987d", "TopSecret")))
 {
+    // First check if the connection is ready/active!
     if (dvSql.IsReady)
     {
         // ... your actions
@@ -137,13 +138,17 @@ Please be aware that only OAuth and ClientSecret AuthTypes are provided by the c
 
 ### Retrieving/fetching Data
 
-> A tipp for creating your SQL queries before put them into program code is to firstly develop ant test them using the CDS 4 SQL plugin for XrmToolbox because the engine of Dataverse.Sql is identically with the CDS 4 SQL engine, as mentioned at the beginning. So you can be sure that your query works right away if you use it in your application. but be aware to use the according versions of the engines.
+> A tip for creating your SQL queries before put them into program code is to firstly develop ant test them using the CDS 4 SQL plugin for XrmToolbox because the engine of Dataverse.Sql is identically with the CDS 4 SQL engine, as mentioned at the beginning. So you can be sure that your query works right away if you use it in your application. but be aware to use the according versions of the engines.
 
 Here you'll find how to use the various methods in order to query your Environment:
 
 ```c#
+// Establish Connection
+using dvSql = new DataverseSql(DataverseSql.GetClientSecretConnectionString(
+    "https://myTestEnv.crm.microsoft.com", "51f81489-12ee-4a9e-aaae-a2591f45987d", "TopSecret")));
+
 // Retrieve() -> DataTable
-var retrieveResult = DataverseSqlTest.Retrieve("SELECT accountid, name FROM account");
+var retrieveResult = dvSql.Retrieve("SELECT accountid, name FROM account");
 Console.WriteLine($"Retrieving Accounts: {retrieveResult.Rows.Count} Rows.\r\n");
 
 var sql =
@@ -164,12 +169,15 @@ var sql =
         LEFT JOIN systemuser sua ON (sua.systemuserid = a.ownerid)";
 
 // RetrieveJson() -> JSON String
-var jsonResult = DataverseSqlTest.RetrieveJson(sql);
+var jsonResult = dvSql.RetrieveJson(sql);
 Console.WriteLine($"Retrieving JSON:\r\n{jsonResult}\r\n");
 
 // Retrieve<T> -> List<T>
-var salesorderResult = DataverseSqlTest.Retrieve<Salesorder>(sql);
+var salesorderResult = dvSql.Retrieve<Salesorder>(sql);
 Console.WriteLine($"Retrieving Salesorders: {salesorderResult.Count} Order retrieved.\r\n");
+
+// RetrieveScalar<T> -> T
+var allContactCount = dvSql.RetrieveScalar<int>("SELECT COUNT(*) FROM contact");
 ```
 
 ### Executing DML Statements
@@ -203,5 +211,3 @@ table.Load(reader);
 
 var jsonResult = table.ToJson()
 ```
-
- 

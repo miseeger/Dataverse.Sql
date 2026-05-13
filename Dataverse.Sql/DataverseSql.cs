@@ -131,7 +131,7 @@ namespace Dataverse.Sql
                 var org = new ServiceClient(connectionString);
 
                 if (!org.IsReady)
-                    throw new Sql4CdsException(org.LastError);
+                    throw new DataverseSqlException(org.LastError);
 
                 orgs.Add(org);
             }
